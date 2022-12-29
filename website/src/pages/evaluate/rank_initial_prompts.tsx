@@ -1,5 +1,3 @@
-import { ArrowDownIcon, ArrowUpIcon } from "@heroicons/react/20/solid";
-import clsx from "clsx";
 import Head from "next/head";
 import { useState } from "react";
 import useSWRImmutable from "swr/immutable";
@@ -10,6 +8,8 @@ import poster from "src/lib/poster";
 
 import { Button } from "src/components/Button";
 import { LoadingScreen } from "src/components/Loading/LoadingScreen";
+import { Sortable } from "src/components/Sortable/Sortable";
+import { TaskInfo } from "src/components/TaskInfo/TaskInfo";
 
 const RankInitialPrompts = () => {
   const [tasks, setTasks] = useState([]);
@@ -22,9 +22,6 @@ const RankInitialPrompts = () => {
   const { isLoading } = useSWRImmutable("/api/new_task/rank_initial_prompts", fetcher, {
     onSuccess: (data) => {
       setTasks([data]);
-
-      const indices = Array.from({ length: data.task.prompts.length }).map((_, i) => i);
-      setRanking(indices);
     },
   });
 
@@ -53,12 +50,6 @@ const RankInitialPrompts = () => {
     return <div className="p-6 bg-slate-100 text-gray-800">No tasks found...</div>;
   }
 
-  const prompts = tasks[0].task.prompts as string[];
-  const items = ranking.map((i) => ({
-    text: prompts[i],
-    originalIndex: i,
-  }));
-
   return (
     <>
       <Head>
@@ -71,38 +62,11 @@ const RankInitialPrompts = () => {
           <p className="text-lg py-1">
             Given the following prompts, sort them from best to worst, best being first, worst being last.
           </p>
-          <ul className="flex flex-col gap-4">
-            {items.map(({ text, originalIndex }, i) => (
-              <SortableItem
-                key={`${originalIndex}_${i}`}
-                canIncrement={i > 0}
-                onIncrement={() => {
-                  const newRanking = ranking.slice();
-                  const newIdx = i - 1;
-                  [newRanking[i], newRanking[newIdx]] = [newRanking[newIdx], newRanking[i]];
-                  setRanking(newRanking);
-                }}
-                canDecrement={i < items.length - 1}
-                onDecrement={() => {
-                  const newRanking = ranking.slice();
-                  const newIdx = i + 1;
-                  [newRanking[i], newRanking[newIdx]] = [newRanking[newIdx], newRanking[i]];
-                  setRanking(newRanking);
-                }}
-              >
-                {text}
-              </SortableItem>
-            ))}
-          </ul>
+          <Sortable items={tasks[0].task.prompts} onChange={setRanking} />
         </div>
 
-        <section className="mb-8 p-4 rounded-lg shadow-lg bg-white flex flex-row justify-items-stretch ">
-          <div className="grid grid-cols-[min-content_auto] gap-x-2 text-gray-700">
-            <b>Prompt</b>
-            <span>{tasks[0].id}</span>
-            <b>Output</b>
-            <span>Submit your answer</span>
-          </div>
+        <section className="mb-8 p-4 rounded-lg shadow-lg bg-white flex flex-row justify-items-stretch">
+          <TaskInfo id={tasks[0].id} output="Submit your answer" />
 
           <div className="flex justify-center ml-auto">
             <Button className="mr-2 bg-indigo-100 text-indigo-700 hover:bg-indigo-200">Skip</Button>
@@ -121,30 +85,3 @@ const RankInitialPrompts = () => {
 };
 
 export default RankInitialPrompts;
-
-const SortableItem = ({ canIncrement, canDecrement, onIncrement, onDecrement, children, ...props }) => {
-  return (
-    <li className="grid grid-cols-[min-content_1fr] items-center rounded-lg shadow-md gap-x-2 p-2">
-      <ArrowButton active={canIncrement} onClick={onIncrement}>
-        <ArrowUpIcon width={28} />
-      </ArrowButton>
-      <span style={{ gridRow: "span 2" }}>{children}</span>
-
-      <ArrowButton active={canDecrement} onClick={onDecrement}>
-        <ArrowDownIcon width={28} />
-      </ArrowButton>
-    </li>
-  );
-};
-
-const ArrowButton = ({ children, active, onClick }) => {
-  return (
-    <Button
-      className={clsx("justify-center", active ? "hover:bg-indigo-200" : "opacity-10")}
-      onClick={onClick}
-      disabled={!active}
-    >
-      {children}
-    </Button>
-  );
-};
