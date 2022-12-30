@@ -2,7 +2,7 @@
 """add collective flag to task
 
 Revision ID: 464ec4667aae
-Revises: d24b37426857
+Revises: ef0b52902560
 Create Date: 2022-12-29 21:03:06.841962
 
 """
@@ -11,7 +11,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = "464ec4667aae"
-down_revision = "d24b37426857"
+down_revision = "ef0b52902560"
 branch_labels = None
 depends_on = None
 
