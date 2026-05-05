@@ -5,9 +5,9 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "start": "tsc && node .",
-    "dev": "concurrently \"tsc --watch\" \"npx nodemon\"",
+    "build": "node init && tsc",
+    "start": "node init && tsc && node .",
+    "dev": "node init && concurrently \"tsc --watch\" \"npx nodemon\"",
     "redis:start": "docker-compose up -d",
     "redis:stop": "docker-compose stop",
     "redis:logs": "docker-compose logs -f --tail=0"
