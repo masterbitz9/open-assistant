@@ -1,6 +1,5 @@
 .venv*
 venv
-.env
 *.pyc
 *.swp
 *.egg-info
@@ -25,3 +24,5 @@ backend/openapi.json
 
 # JetBrains PyCharm:
 .idea/
+config.bat
+node_modules
